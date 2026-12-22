@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.marian8090.apple2-clock",
+  "name": "Apple ][ Clock Screen Saver",
+  "version": "1.0.0",
+  "author": "marian8090",
+  "description": "Apple II style clock screensaver with date and weather, its own idle timer and screen-off timer.",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Apple ][ Clock Screen Saver",
+    "description": "Start or configure the clock screensaver",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  },
+  "license": "MIT"
+}
