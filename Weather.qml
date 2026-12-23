@@ -18,15 +18,8 @@ Item {
     reading = next
   }
 
-  function get(url, done) {
-    var xhr = new XMLHttpRequest()
-    xhr.onreadystatechange = function() {
-      if (xhr.readyState !== XMLHttpRequest.DONE) return
-      if (xhr.status === 200 && xhr.responseText.length < 65536) done(xhr.responseText)
-    }
-    xhr.open("GET", url)
-    xhr.send()
-  }
+  Fetch { id: forecastFetch }
+  Fetch { id: metarFetch }
 
   function wind(dir, speed, gust) {
     if (speed <= 0 && gust <= 0) return "CALM"
@@ -36,7 +29,7 @@ Item {
 
   function forecast() {
     var wanted = source
-    get("https://api.open-meteo.com/v1/forecast?latitude=" + cfg.lat.toFixed(4) + "&longitude=" + cfg.lon.toFixed(4)
+    forecastFetch.get("https://api.open-meteo.com/v1/forecast?latitude=" + cfg.lat.toFixed(4) + "&longitude=" + cfg.lon.toFixed(4)
         + "&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=temperature_2m_max"
         + "&wind_speed_unit=kn&timezone=auto&forecast_days=1", function(body) {
       var j, c
@@ -56,7 +49,7 @@ Item {
 
   function metar() {
     var wanted = source
-    get("https://aviationweather.gov/api/data/metar?format=raw&ids=" + encodeURIComponent(cfg.icao), function(body) {
+    metarFetch.get("https://aviationweather.gov/api/data/metar?format=raw&ids=" + encodeURIComponent(cfg.icao), function(body) {
       var m = body.match(/\s(\d{3}|VRB)(\d{2,3})(G\d{2,3})?KT\s/)
       if (wanted !== root.source || !m) return
       var calm = Number(m[2]) === 0 && !m[3]
@@ -74,8 +67,8 @@ Item {
       nextForecast = nextMetar = 0
     }
     var now = Date.now()
-    if (now >= nextForecast) { nextForecast = now + 60000; forecast() }
-    if (cfg.icao && now >= nextMetar) { nextMetar = now + 60000; metar() }
+    if (now >= nextForecast && !forecastFetch.running) { nextForecast = now + 60000; forecast() }
+    if (cfg.icao && now >= nextMetar && !metarFetch.running) { nextMetar = now + 60000; metar() }
   }
 
   onActiveChanged: poll()

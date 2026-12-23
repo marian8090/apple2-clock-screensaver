@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import "Config.js" as Config
 
 // The settings window. Changes are kept in "draft" until Save.
@@ -16,7 +17,7 @@ FloatingWindow {
   signal done()
 
   title: "Apple ][ Clock Screen Saver"
-  color: Color.popups.background
+  color: Commons.Color.popups.background
   implicitWidth: Math.max(540, form.implicitWidth + 24)
   implicitHeight: form.implicitHeight + 24
   minimumSize: Qt.size(implicitWidth, implicitHeight)
@@ -37,19 +38,16 @@ FloatingWindow {
     if (q === draft.place) { then(); return }
     var m = q.match(/^(-?[\d.]+)\s*,\s*(-?[\d.]+)$/)
     if (m) { change("place", q); change("lat", m[1]); change("lon", m[2]); then(); return }
+    if (lookup.running) return
     note.text = "Looking up…"
-    var xhr = new XMLHttpRequest()
-    xhr.onreadystatechange = function() {
-      if (xhr.readyState !== XMLHttpRequest.DONE) return
+    lookup.get("https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name=" + encodeURIComponent(q), function(body) {
       var r
-      try { if (xhr.responseText.length > 65536) throw 0; r = JSON.parse(xhr.responseText).results[0] } catch (e) { note.text = "Place not found (or no internet connection)."; return }
+      try { r = JSON.parse(body).results[0] } catch (e) { note.text = "Place not found (or no internet connection)."; return }
       change("place", r.name); change("lat", r.latitude); change("lon", r.longitude)
       place.text = draft.place
       note.text = ""
       then()
-    }
-    xhr.open("GET", "https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name=" + encodeURIComponent(q))
-    xhr.send()
+    })
   }
 
   function read() {
@@ -63,11 +61,7 @@ FloatingWindow {
     command: ["jq", "-r", ".idle.screensaver // 150", window.service.home + "/.config/omarchy/shell.json"]
     stdout: StdioCollector { onStreamFinished: window.stockSeconds = Number(text) || 0 }
   }
-  Process {
-    id: stockOff
-    command: ["bash", "-c", "f=\"$HOME/.config/omarchy/shell.json\"; t=$(jq '.idle.screensaver = 0' \"$f\") && printf '%s\\n' \"$t\" > \"$f.tmp\" && mv \"$f.tmp\" \"$f\""]
-    onExited: stockProbe.running = true
-  }
+  Fetch { id: lookup }
 
   component Name: Label { textFormat: Text.PlainText }
   component Choice: ComboBox {
@@ -95,13 +89,13 @@ FloatingWindow {
     anchors.fill: parent
     padding: 0
     background: null
-    palette.window: Color.popups.background
-    palette.windowText: Color.popups.text
-    palette.base: Color.popups.background
-    palette.text: Color.popups.text
-    palette.button: Color.popups.background
-    palette.buttonText: Color.popups.text
-    palette.highlight: Color.accent
+    palette.window: Commons.Color.popups.background
+    palette.windowText: Commons.Color.popups.text
+    palette.base: Commons.Color.popups.background
+    palette.text: Commons.Color.popups.text
+    palette.button: Commons.Color.popups.background
+    palette.buttonText: Commons.Color.popups.text
+    palette.highlight: Commons.Color.accent
 
     GridLayout {
       id: form
@@ -164,11 +158,10 @@ FloatingWindow {
       Name { text: "Then screen off after (min, 0 = never)" }
       Spin { key: "off" }
 
-      RowLayout {
+      Name {
         Layout.columnSpan: 2
         visible: window.stockSeconds > 0
-        Name { Layout.fillWidth: true; text: "Omarchy's own screensaver is also on." }
-        Button { text: "Turn it off"; onClicked: stockOff.running = true }
+        text: "Omarchy's own screensaver is also on. To turn it off, set\nidle.screensaver to 0 in ~/.config/omarchy/shell.json."
       }
       RowLayout {
         Layout.columnSpan: 2

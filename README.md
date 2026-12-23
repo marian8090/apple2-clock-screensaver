@@ -14,7 +14,7 @@ An Apple II style clock screensaver for the Omarchy shell, with date, temperatur
     omarchy plugin add https://github.com/marian8090/apple2-clock-screensaver --enable
     omarchy-shell apple2clock settings
 
-In the settings window, click **Turn it off** next to the notice about Omarchy's own screensaver, so that only one of them starts. That sets `idle.screensaver` to `0` in `~/.config/omarchy/shell.json`.
+Then turn off Omarchy's own screensaver, so that only one of them starts: in `~/.config/omarchy/shell.json`, set `screensaver` to `0` inside `"idle"`. The settings window shows a reminder while it is still on.
 
 Optional app launcher entry:
 
@@ -35,13 +35,13 @@ It does not start while "stay awake" is on, while an app (such as a video player
     ~/.config/omarchy/plugins/io.github.marian8090.apple2-clock/install-launcher.sh --remove   # if you added the launcher entry
     omarchy plugin remove io.github.marian8090.apple2-clock
 
-Then delete the menu line if you added it, and set `idle.screensaver` in `~/.config/omarchy/shell.json` back to a number of seconds (Omarchy's default is 150). Your settings stay in `~/.config/apple2-clock/`; delete that folder if you no longer want them.
+Then delete the menu line if you added it, and if you turned off Omarchy's own screensaver, set `idle.screensaver` in `~/.config/omarchy/shell.json` back to a number of seconds (Omarchy's default is 150). Your settings stay in `~/.config/apple2-clock/`; delete that folder if you no longer want them.
 
 ## Dependencies, files and network
 
-- Omarchy 4.6 or later (`omarchy-shell`), `bash` and `jq`; all are part of Omarchy.
-- Writes `~/.config/apple2-clock/config` when you click **Save**. Changes `~/.config/omarchy/shell.json` only when you click **Turn it off**.
-- While the screensaver runs, weather comes from [Open-Meteo](https://open-meteo.com) (your chosen coordinates) and [aviationweather.gov](https://aviationweather.gov) (your chosen station). **Find** sends the place name you type to Open-Meteo. The default place is London.
+- Omarchy 4.6 or later (`omarchy-shell`), `bash`, `curl` and `jq`; all are part of Omarchy.
+- Writes `~/.config/apple2-clock/config` when you click **Save**. Reads `~/.config/omarchy/shell.json` but never changes it.
+- While the screensaver runs, weather comes from [Open-Meteo](https://open-meteo.com) (your chosen coordinates) and [aviationweather.gov](https://aviationweather.gov) (your chosen station). Each request is limited to 10 seconds and 64 KB. **Find** sends the place name you type to Open-Meteo. The default place is London.
 
 ## Licence
 
