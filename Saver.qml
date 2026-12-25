@@ -8,6 +8,7 @@ Item {
 
   property var cfg
   property var weather
+  property bool paused: false          // the display is off: stop the clock and the movement
   property date now: new Date()
   signal dismissed(string reason)
 
@@ -18,14 +19,20 @@ Item {
   }
   property real openedAt: Date.now()
 
+  // Wakes when the next second (or minute, with seconds hidden) begins, and at least every 10 seconds,
+  // so that a suspend or a changed system clock cannot leave the wrong time showing for long.
+  readonly property int step: cfg.secs ? 1000 : 60000
+  onPausedChanged: if (paused) tick.stop(); else tick.update()
   Timer {
-    interval: 100
-    repeat: true
-    running: true
-    onTriggered: {
+    id: tick
+    function update() {
       var t = new Date()
-      if (Math.floor(t.getTime() / 1000) !== Math.floor(saver.now.getTime() / 1000)) saver.now = t
+      if (Math.floor(t.getTime() / saver.step) !== Math.floor(saver.now.getTime() / saver.step)) saver.now = t
+      interval = Math.min(10000, saver.step - t.getTime() % saver.step)
+      restart()
     }
+    onTriggered: update()
+    Component.onCompleted: update()
   }
 
   Variants {
@@ -54,6 +61,7 @@ Item {
           cfg: saver.cfg
           weather: saver.weather
           now: saver.now
+          paused: saver.paused
           dpr: window.devicePixelRatio
         }
       }

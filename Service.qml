@@ -52,7 +52,7 @@ Item {
   Weather {
     id: forecast
     cfg: root.activeCfg
-    active: root.active
+    active: root.active && !root.screenOff
   }
 
   // ----- idle: start unless "stay awake", an app inhibitor, the screensaver toggle or the lock screen says no
@@ -99,6 +99,7 @@ Item {
     sourceComponent: Saver {
       cfg: root.activeCfg
       weather: forecast.reading
+      paused: root.screenOff
       onDismissed: reason => root.stop(reason)
     }
   }
@@ -115,8 +116,8 @@ Item {
     command: ["omarchy-shell", "lock", "isLocked"]
     stdout: StdioCollector { onStreamFinished: if (text.trim() === "true") root.stop("locked") }
   }
-  Timer {
-    interval: 2000
+  Timer {   // each check starts several processes, so not too often
+    interval: 10000
     repeat: true
     running: root.active
     onTriggered: lockProbe.running = true

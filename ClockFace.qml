@@ -10,6 +10,7 @@ Item {
   property var weather
   property date now: new Date()
   property real dpr: 1
+  property bool paused: false
 
   readonly property int screenW: Math.round(width * dpr)
   readonly property int screenH: Math.round(height * dpr)
@@ -42,15 +43,15 @@ Item {
   Component.onCompleted: place()
 
   Timer {
-    interval: 40
+    interval: Math.max(40, Math.round(1000 / (0.765 * face.cfg.speed)))   // about one pixel per step
     repeat: true
-    running: face.cfg.burn === 1
+    running: face.cfg.burn === 1 && !face.paused
     onTriggered: face.place()
   }
   Timer {
     interval: face.cfg.jump * 1000
     repeat: true
-    running: face.cfg.burn === 2
+    running: face.cfg.burn === 2 && !face.paused
     onTriggered: {
       for (var i = 0; i < 8; i++) {   // somewhere noticeably different from the last spot
         var a = Math.random(), b = Math.random()

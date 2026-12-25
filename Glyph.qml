@@ -35,27 +35,28 @@ Item {
   Repeater {
     model: glyph.runs
 
-    Item {
+    Rectangle {
       required property var modelData
       x: modelData.x * glyph.k / glyph.dpr
-      y: modelData.y * glyph.k / glyph.dpr
+      y: (modelData.y * glyph.k + (glyph.round ? Math.floor((glyph.k - glyph.barHeight) / 2) : 0)) / glyph.dpr
+      width: modelData.n * glyph.k / glyph.dpr
+      height: glyph.barHeight / glyph.dpr
+      radius: glyph.round ? height / 2 : 0
+      antialiasing: glyph.round
+      color: glyph.ink
+    }
+  }
+  Repeater {   // the dimmed scanline under each dot row
+    model: glyph.gap > 0 ? glyph.runs : []
 
-      Rectangle {
-        y: (glyph.round ? Math.floor((glyph.k - glyph.barHeight) / 2) : 0) / glyph.dpr
-        width: modelData.n * glyph.k / glyph.dpr
-        height: glyph.barHeight / glyph.dpr
-        radius: glyph.round ? height / 2 : 0
-        antialiasing: glyph.round
-        color: glyph.ink
-      }
-      Rectangle {   // the dimmed scanline under each dot row
-        visible: glyph.gap > 0
-        y: glyph.barHeight / glyph.dpr
-        width: modelData.n * glyph.k / glyph.dpr
-        height: glyph.gap / glyph.dpr
-        antialiasing: false
-        color: Qt.rgba(glyph.ink.r / 4, glyph.ink.g / 4, glyph.ink.b / 4, 1)
-      }
+    Rectangle {
+      required property var modelData
+      x: modelData.x * glyph.k / glyph.dpr
+      y: (modelData.y * glyph.k + glyph.barHeight) / glyph.dpr
+      width: modelData.n * glyph.k / glyph.dpr
+      height: glyph.gap / glyph.dpr
+      antialiasing: false
+      color: Qt.rgba(glyph.ink.r / 4, glyph.ink.g / 4, glyph.ink.b / 4, 1)
     }
   }
 }
